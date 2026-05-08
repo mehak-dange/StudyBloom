@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import PageLayout from "../components/PageLayout"
+import { useSyncedUserState } from "../hooks/useSyncedUserState"
 
 
 
@@ -103,29 +104,7 @@ function JavaTracker() {
 
 
 
-  const [topics, setTopics] = useState(
-
-    JSON.parse(
-      localStorage.getItem("javaTopics")
-    ) || defaultTopics
-
-  )
-
-
-
-
-
-  useEffect(() => {
-
-    localStorage.setItem(
-
-      "javaTopics",
-
-      JSON.stringify(topics)
-
-    )
-
-  }, [topics])
+  const [topics, setTopics] = useSyncedUserState("javaTopics", defaultTopics)
 
 
 

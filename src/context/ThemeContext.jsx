@@ -62,7 +62,7 @@ export function ThemeProvider({
 
   function toggleTheme() {
 
-    setDarkMode(!darkMode)
+    setDarkMode((prev) => !prev)
 
   }
 
@@ -77,6 +77,7 @@ export function ThemeProvider({
       value={{
 
         darkMode,
+        setDarkMode,
         toggleTheme,
 
       }}

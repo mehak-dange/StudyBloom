@@ -5,6 +5,9 @@ import { useEffect, useState } from "react"
 import PageLayout from "../components/PageLayout"
 
 import { useTheme } from "../context/ThemeContext"
+import { useSyncedUserState } from "../hooks/useSyncedUserState"
+import { signOut } from "firebase/auth"
+import { auth } from "../firebase"
 
 
 
@@ -22,31 +25,19 @@ function Dashboard() {
 
 
 
-  const [profileImage, setProfileImage] =
-    useState(
-      localStorage.getItem("profileImage") || ""
-    )
+  const [profileImage, setProfileImage, profileHydrated] = useSyncedUserState("profileImage", "")
 
 
 
-  const projects =
-    JSON.parse(
-      localStorage.getItem("projects")
-    ) || []
+  const [projects, , projectsHydrated] = useSyncedUserState("projects", [])
 
 
 
-  const books =
-    JSON.parse(
-      localStorage.getItem("books")
-    ) || []
+  const [books, , booksHydrated] = useSyncedUserState("books", [])
 
 
 
-  const hackathons =
-    JSON.parse(
-      localStorage.getItem("hackathons")
-    ) || []
+  const [hackathons, , hackathonsHydrated] = useSyncedUserState("hackathons", [])
 
 
 
@@ -68,12 +59,9 @@ function Dashboard() {
 
 
 
-  function handleLogout() {
-
-    localStorage.removeItem("isLoggedIn")
-
-    navigate("/")
-
+  async function handleLogout() {
+    await signOut(auth)
+    navigate("/login")
   }
 
 
@@ -89,11 +77,6 @@ function Dashboard() {
 
 
     reader.onloadend = () => {
-
-      localStorage.setItem(
-        "profileImage",
-        reader.result
-      )
 
       setProfileImage(reader.result)
 
@@ -125,6 +108,19 @@ function Dashboard() {
 
       "bg-white border-[#ffd6de]"
 
+  const featureCardStyle =
+    "rounded-3xl border p-6 sm:p-7 shadow-lg hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-200"
+
+  if (!profileHydrated || !projectsHydrated || !booksHydrated || !hackathonsHydrated) {
+    return (
+      <PageLayout title="Dashboard 🌸">
+        <div className="bg-white dark:bg-[#2a243d] rounded-3xl border p-8 shadow-xl">
+          <p className="text-xl font-bold opacity-80">Syncing dashboard...</p>
+        </div>
+      </PageLayout>
+    )
+  }
+
 
 
 
@@ -135,7 +131,7 @@ function Dashboard() {
 
       {/* TOP SECTION */}
 
-      <div className="flex flex-col lg:flex-row gap-8">
+      <div className="flex flex-col lg:flex-row gap-6">
 
         {/* PROFILE CARD */}
 
@@ -144,10 +140,10 @@ function Dashboard() {
           className={`
 
             flex-1
-            border-2
-            rounded-[40px]
-            p-8
-            shadow-md
+            border
+            rounded-3xl
+            p-6 sm:p-8
+            shadow-xl
 
             ${cardStyle}
 
@@ -190,7 +186,7 @@ function Dashboard() {
 
               <div>
 
-                <h2 className="text-4xl font-black">
+                <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
                   Welcome Mikku ✨
                 </h2>
 
@@ -200,7 +196,7 @@ function Dashboard() {
 
 
 
-                <label className="mt-5 inline-block bg-[#ff8fab] text-white px-5 py-3 rounded-2xl font-black cursor-pointer">
+                <label className="mt-5 inline-block bg-gradient-to-r from-pink-400 to-rose-500 text-white px-5 py-3 rounded-xl font-bold cursor-pointer shadow-md hover:brightness-110 transition-all">
 
                   Upload Photo
 
@@ -242,7 +238,7 @@ function Dashboard() {
                   setDarkMode(!darkMode)
                 }
 
-                className="mt-5 bg-[#ff8fab] text-white px-5 py-3 rounded-2xl font-black"
+                className="mt-5 bg-gradient-to-r from-violet-500 to-indigo-500 text-white px-5 py-3 rounded-xl font-bold shadow-md hover:brightness-110 transition-all"
 
               >
 
@@ -276,7 +272,7 @@ function Dashboard() {
 
       {/* PRODUCTIVITY CARDS */}
 
-      <div className="grid md:grid-cols-2 gap-8 mt-10">
+      <div className="grid md:grid-cols-2 gap-6 mt-8">
 
         {/* START YOUR DAY */}
 
@@ -284,10 +280,10 @@ function Dashboard() {
 
           className={`
 
-            border-2
-            rounded-[40px]
-            p-8
-            shadow-md
+            border
+            rounded-3xl
+            p-6 sm:p-8
+            shadow-lg
             relative
             overflow-hidden
 
@@ -302,7 +298,7 @@ function Dashboard() {
 
 
 
-          <h2 className="text-4xl font-black">
+          <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
             Start Your Day ✨
           </h2>
 
@@ -318,7 +314,7 @@ function Dashboard() {
 
             to="/planner"
 
-            className="block mt-8 bg-[#ff8fab] text-white py-4 rounded-[25px] text-center text-xl font-black"
+            className="block mt-8 bg-gradient-to-r from-pink-400 to-purple-500 text-white py-4 rounded-2xl text-center text-lg font-bold shadow-md hover:brightness-110 transition-all"
 
           >
 
@@ -338,10 +334,10 @@ function Dashboard() {
 
           className={`
 
-            border-2
-            rounded-[40px]
-            p-8
-            shadow-md
+            border
+            rounded-3xl
+            p-6 sm:p-8
+            shadow-lg
             relative
             overflow-hidden
 
@@ -356,7 +352,7 @@ function Dashboard() {
 
 
 
-          <h2 className="text-4xl font-black">
+          <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
             Daily Reminder 🌿
           </h2>
 
@@ -382,7 +378,7 @@ function Dashboard() {
 
       {/* FEATURE BUTTONS */}
 
-      <div className="grid md:grid-cols-3 gap-6 mt-10">
+      <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5 mt-8">
 
         {/* PROJECTS */}
 
@@ -390,7 +386,7 @@ function Dashboard() {
 
           to="/projects"
 
-          className="bg-[#ffe5ec] dark:bg-[#3b3255] rounded-[35px] p-8 shadow-md text-center"
+          className={`${featureCardStyle} bg-[#ffe5ec] dark:bg-[#3b3255] text-center`}
 
         >
 
@@ -418,7 +414,7 @@ function Dashboard() {
 
           to="/hackathons"
 
-          className="bg-[#fff0cc] dark:bg-[#3b3255] rounded-[35px] p-8 shadow-md text-center"
+          className={`${featureCardStyle} bg-[#fff0cc] dark:bg-[#3b3255] text-center`}
 
         >
 
@@ -446,7 +442,7 @@ function Dashboard() {
 
           to="/library"
 
-          className="bg-[#efe7ff] dark:bg-[#3b3255] rounded-[35px] p-8 shadow-md text-center"
+          className={`${featureCardStyle} bg-[#efe7ff] dark:bg-[#3b3255] text-center`}
 
         >
 
@@ -472,9 +468,9 @@ function Dashboard() {
 
         <Link
 
-          to="/weeklygoals"
-
-          className="bg-[#e6fff2] dark:bg-[#3b3255] rounded-[35px] p-8 shadow-md text-center"
+          to="/weekly-goals"
+          onClick={() => navigate("/weekly-goals")}
+          className={`${featureCardStyle} bg-[#e6fff2] dark:bg-[#3b3255] text-center`}
 
         >
 
@@ -502,7 +498,7 @@ function Dashboard() {
 
           to="/aptitude"
 
-          className="bg-[#ffe8d6] dark:bg-[#3b3255] rounded-[35px] p-8 shadow-md text-center"
+          className={`${featureCardStyle} bg-[#ffe8d6] dark:bg-[#3b3255] text-center`}
 
         >
 
@@ -530,7 +526,7 @@ function Dashboard() {
 
           to="/roadmap"
 
-          className="bg-[#e5f4ff] dark:bg-[#3b3255] rounded-[35px] p-8 shadow-md text-center"
+          className={`${featureCardStyle} bg-[#e5f4ff] dark:bg-[#3b3255] text-center`}
 
         >
 
@@ -556,9 +552,9 @@ function Dashboard() {
 
       {/* STATS */}
 
-      <div className="grid md:grid-cols-3 gap-6 mt-10">
+      <div className="grid md:grid-cols-3 gap-5 mt-8">
 
-        <div className={`${cardStyle} border-2 p-8 rounded-[35px] text-center`}>
+        <div className={`${cardStyle} border p-6 sm:p-8 rounded-3xl text-center shadow-lg`}>
 
           <p className="text-6xl font-black">
             {projects.length}
@@ -572,7 +568,7 @@ function Dashboard() {
 
 
 
-        <div className={`${cardStyle} border-2 p-8 rounded-[35px] text-center`}>
+        <div className={`${cardStyle} border p-6 sm:p-8 rounded-3xl text-center shadow-lg`}>
 
           <p className="text-6xl font-black">
             {hackathons.length}
@@ -586,7 +582,7 @@ function Dashboard() {
 
 
 
-        <div className={`${cardStyle} border-2 p-8 rounded-[35px] text-center`}>
+        <div className={`${cardStyle} border p-6 sm:p-8 rounded-3xl text-center shadow-lg`}>
 
           <p className="text-6xl font-black">
             {books.length}
@@ -610,7 +606,7 @@ function Dashboard() {
 
         onClick={handleLogout}
 
-        className="w-full mt-12 bg-[#ff6b81] text-white py-5 rounded-[30px] text-2xl font-black"
+        className="w-full mt-10 bg-gradient-to-r from-[#ff6b81] to-[#ff4d6d] text-white py-4 rounded-2xl text-xl font-bold shadow-lg hover:brightness-110 transition-all"
 
       >
 

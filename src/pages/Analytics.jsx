@@ -9,13 +9,15 @@ import {
 } from "recharts"
 
 import PageLayout from "../components/PageLayout"
+import { useSyncedUserState } from "../hooks/useSyncedUserState"
 
 function Analytics() {
 
-  const analyticsData =
-    JSON.parse(
-      localStorage.getItem("analytics")
-    ) || []
+  const [plannerHistory] = useSyncedUserState("plannerProgressHistory", {})
+  const analyticsData = Object.entries(plannerHistory).map(([day, hours]) => ({
+    day,
+    hours: Number(hours || 0),
+  }))
 
 
   const safeData =

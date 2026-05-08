@@ -29,6 +29,9 @@ import SemesterRoadmap from "./pages/SemesterRoadmap"
 
 import WeeklyGoals from "./pages/WeeklyGoals"
 import Analytics from "./pages/Analytics"
+import DSA from "./pages/DSA"
+import JavaTracker from "./pages/JavaTracker"
+import ProfileAnalytics from "./pages/ProfileAnalytics"
 
 function App() {
 
@@ -337,6 +340,21 @@ function App() {
         }
 
       />
+      <Route
+
+        path="/weeklygoals"
+
+        element={
+
+          <ProtectedRoute>
+
+            <WeeklyGoals />
+
+          </ProtectedRoute>
+
+        }
+
+      />
 
 
 
@@ -351,6 +369,66 @@ function App() {
           <ProtectedRoute>
 
             <Analytics />
+
+          </ProtectedRoute>
+
+        }
+
+      />
+      <Route
+
+        path="/weeklyanalytics"
+
+        element={
+
+          <ProtectedRoute>
+
+            <WeeklyGoals />
+
+          </ProtectedRoute>
+
+        }
+
+      />
+      <Route
+
+        path="/profileanalytics"
+
+        element={
+
+          <ProtectedRoute>
+
+            <ProfileAnalytics />
+
+          </ProtectedRoute>
+
+        }
+
+      />
+      <Route
+
+        path="/dsa"
+
+        element={
+
+          <ProtectedRoute>
+
+            <DSA />
+
+          </ProtectedRoute>
+
+        }
+
+      />
+      <Route
+
+        path="/java"
+
+        element={
+
+          <ProtectedRoute>
+
+            <JavaTracker />
 
           </ProtectedRoute>
 

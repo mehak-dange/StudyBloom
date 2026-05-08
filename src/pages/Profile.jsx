@@ -1,86 +1,37 @@
-import { useEffect, useState } from "react"
-
 import { Link } from "react-router-dom"
 
 import PageLayout from "../components/PageLayout"
+import { useSyncedUserState } from "../hooks/useSyncedUserState"
+import { signOut } from "firebase/auth"
+import { auth } from "../firebase"
 
 
 
 function Profile() {
 
-  const [profilePhoto, setProfilePhoto] = useState(
-
-    localStorage.getItem("profilePhoto") || ""
-
-  )
+  const [profilePhoto, setProfilePhoto, profilePhotoHydrated] = useSyncedUserState("profilePhoto", "")
 
 
 
-  const [username, setUsername] = useState(
-
-    localStorage.getItem("username") || "Mikku 🌸"
-
-  )
+  const [username, setUsername, usernameHydrated] = useSyncedUserState("username", "Mikku 🌸")
 
 
 
-  const [streak, setStreak] = useState(
-
-    localStorage.getItem("streak") || 0
-
-  )
+  const [streak, , streakHydrated] = useSyncedUserState("streak", 0)
 
 
 
 
 
-  const projects =
-
-    JSON.parse(
-      localStorage.getItem("projects")
-    ) || []
+  const [projects, , projectsHydrated] = useSyncedUserState("projects", [])
 
 
 
-  const books =
-
-    JSON.parse(
-      localStorage.getItem("books")
-    ) || []
+  const [books, , booksHydrated] = useSyncedUserState("books", [])
 
 
 
-  const hackathons =
-
-    JSON.parse(
-      localStorage.getItem("hackathons")
-    ) || []
-
-
-
-
-
-  useEffect(() => {
-
-    localStorage.setItem(
-
-      "username",
-
-      username
-
-    )
-
-
-
-    localStorage.setItem(
-
-      "streak",
-
-      streak
-
-    )
-
-  }, [username, streak])
+  const [hackathons, , hackathonsHydrated] = useSyncedUserState("hackathons", [])
 
 
 
@@ -102,16 +53,6 @@ function Profile() {
 
     reader.onloadend = () => {
 
-      localStorage.setItem(
-
-        "profilePhoto",
-
-        reader.result
-
-      )
-
-
-
       setProfilePhoto(reader.result)
 
     }
@@ -126,13 +67,26 @@ function Profile() {
 
 
 
-  function logout() {
+  async function logout() {
+    await signOut(auth)
+    window.location.href = "/login"
+  }
 
-    localStorage.removeItem("isLoggedIn")
-
-
-
-    window.location.href = "/"
+  if (
+    !profilePhotoHydrated ||
+    !usernameHydrated ||
+    !streakHydrated ||
+    !projectsHydrated ||
+    !booksHydrated ||
+    !hackathonsHydrated
+  ) {
+    return (
+      <PageLayout title="My Profile 🌸">
+        <div className="bg-white dark:bg-[#2a243d] rounded-[45px] p-8 shadow-md border-2 border-[#ffd6de]">
+          <p className="text-xl font-bold opacity-80">Syncing profile...</p>
+        </div>
+      </PageLayout>
+    )
   }
 
 

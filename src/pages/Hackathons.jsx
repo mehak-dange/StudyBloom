@@ -1,16 +1,11 @@
 import { useState } from "react"
 
 import PageLayout from "../components/PageLayout"
+import { useSyncedUserState } from "../hooks/useSyncedUserState"
 
 function Hackathons() {
 
-  const [hackathons, setHackathons] = useState(
-
-    JSON.parse(
-      localStorage.getItem("hackathons")
-    ) || []
-
-  )
+  const [hackathons, setHackathons] = useSyncedUserState("hackathons", [])
 
 
 
@@ -69,19 +64,6 @@ function Hackathons() {
 
 
     setHackathons(updatedHackathons)
-
-
-
-    localStorage.setItem(
-
-      "hackathons",
-
-      JSON.stringify(updatedHackathons)
-
-    )
-
-
-
     setName("")
     setCollege("")
     setDate("")

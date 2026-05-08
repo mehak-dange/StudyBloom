@@ -1,18 +1,13 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import PageLayout from "../components/PageLayout"
+import { useSyncedUserState } from "../hooks/useSyncedUserState"
 
 
 
 function Library() {
 
-  const [books, setBooks] = useState(
-
-    JSON.parse(
-      localStorage.getItem("books")
-    ) || []
-
-  )
+  const [books, setBooks] = useSyncedUserState("books", [])
 
 
 
@@ -21,25 +16,6 @@ function Library() {
   const [summary, setSummary] = useState("")
   const [rating, setRating] = useState("")
   const [cover, setCover] = useState("")
-
-
-
-
-
-  useEffect(() => {
-
-    localStorage.setItem(
-
-      "books",
-
-      JSON.stringify(books)
-
-    )
-
-  }, [books])
-
-
-
 
 
   function uploadCover(e) {

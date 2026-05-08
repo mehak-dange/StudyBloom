@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react"
-
 import PageLayout from "../components/PageLayout"
+import { useSyncedUserState } from "../hooks/useSyncedUserState"
 
 
 
@@ -183,29 +182,7 @@ function SemesterRoadmap() {
 
 
 
-  const [roadmap, setRoadmap] = useState(
-
-    JSON.parse(
-      localStorage.getItem("semesterRoadmap")
-    ) || defaultRoadmap
-
-  )
-
-
-
-
-
-  useEffect(() => {
-
-    localStorage.setItem(
-
-      "semesterRoadmap",
-
-      JSON.stringify(roadmap)
-
-    )
-
-  }, [roadmap])
+  const [roadmap, setRoadmap, roadmapHydrated] = useSyncedUserState("semesterRoadmap", defaultRoadmap)
 
 
 
@@ -260,7 +237,11 @@ function SemesterRoadmap() {
   return (
 
     <PageLayout title="Semester Roadmap 🎯">
-
+      {!roadmapHydrated ? (
+        <div className="bg-white dark:bg-[#2a243d] rounded-[40px] p-8 shadow-md border-2 border-[#bde0fe]">
+          <p className="text-xl font-bold opacity-80">Syncing roadmap...</p>
+        </div>
+      ) : (
       <div className="space-y-10">
 
         {
@@ -451,6 +432,7 @@ function SemesterRoadmap() {
         }
 
       </div>
+      )}
 
     </PageLayout>
   )

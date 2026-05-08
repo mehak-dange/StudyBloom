@@ -1,47 +1,21 @@
 import { useEffect, useState } from "react"
-
 import { Link } from "react-router-dom"
-
 import PageLayout from "../components/PageLayout"
-
-
+import { useSyncedUserState } from "../hooks/useSyncedUserState"
 
 function WeeklyGoals() {
-
-  const [goals, setGoals] = useState(
-
-    JSON.parse(
-      localStorage.getItem(
-        "weeklyGoals"
-      )
-    ) || []
-
-  )
-
-
-
-  const [goalText, setGoalText] =
-    useState("")
-
-
-
-
+  const [goals, setGoals, goalsHydrated] = useSyncedUserState("weeklyGoals", [])
+  const [weeklyGoalHistory, setWeeklyGoalHistory] = useSyncedUserState("weeklyGoalHistory", {})
+  const [goalText, setGoalText] = useState("")
 
   useEffect(() => {
-
-    localStorage.setItem(
-
-      "weeklyGoals",
-
-      JSON.stringify(goals)
-
-    )
-
-
-
-    updateWeeklyAnalytics()
-
-  }, [goals])
+    const completedGoals = goals.filter((goal) => goal.completed).length
+    const today = new Date().toLocaleDateString()
+    setWeeklyGoalHistory((prev) => ({
+      ...prev,
+      [today]: completedGoals,
+    }))
+  }, [goals, setWeeklyGoalHistory])
 
 
 
@@ -118,49 +92,6 @@ function WeeklyGoals() {
 
 
 
-  function updateWeeklyAnalytics() {
-
-    const completedGoals =
-
-      goals.filter(
-        (goal) => goal.completed
-      ).length
-
-
-
-    const history =
-
-      JSON.parse(
-        localStorage.getItem(
-          "weeklyGoalHistory"
-        )
-      ) || {}
-
-
-
-    const today =
-      new Date().toLocaleDateString()
-
-
-
-    history[today] = completedGoals
-
-
-
-    localStorage.setItem(
-
-      "weeklyGoalHistory",
-
-      JSON.stringify(history)
-
-    )
-
-  }
-
-
-
-
-
   const completedCount =
 
     goals.filter(
@@ -182,6 +113,16 @@ function WeeklyGoals() {
       :
 
       0
+
+  if (!goalsHydrated) {
+    return (
+      <PageLayout title="Weekly Goals 🌿">
+        <div className="bg-white dark:bg-[#2a243d] rounded-[40px] p-8 shadow-md border-2 border-[#caffbf]">
+          <p className="text-xl font-bold opacity-80">Syncing weekly goals...</p>
+        </div>
+      </PageLayout>
+    )
+  }
 
 
 
@@ -436,12 +377,7 @@ function WeeklyGoals() {
         <button
 
           onClick={() => {
-
-            localStorage.removeItem(
-              "weeklyGoals"
-            )
-
-            window.location.reload()
+            setGoals([])
 
           }}
 

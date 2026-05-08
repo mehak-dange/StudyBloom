@@ -11,52 +11,17 @@ import {
 } from "recharts"
 
 import PageLayout from "../components/PageLayout"
+import { useSyncedUserState } from "../hooks/useSyncedUserState"
 
 
 
 function ProfileAnalytics() {
 
-  const projects =
-
-    JSON.parse(
-      localStorage.getItem("projects")
-    ) || []
-
-
-
-  const books =
-
-    JSON.parse(
-      localStorage.getItem("books")
-    ) || []
-
-
-
-  const hackathons =
-
-    JSON.parse(
-      localStorage.getItem("hackathons")
-    ) || []
-
-
-
-  const plannerHistory =
-
-    JSON.parse(
-      localStorage.getItem(
-        "plannerProgressHistory"
-      )
-    ) || {}
-
-
-
-  const weeklyHistory =
-
-    JSON.parse(
-      localStorage.getItem(
-        "weeklyGoalHistory"
-      )
-    ) || {}
+  const [projects] = useSyncedUserState("projects", [])
+  const [books] = useSyncedUserState("books", [])
+  const [hackathons] = useSyncedUserState("hackathons", [])
+  const [plannerHistory] = useSyncedUserState("plannerProgressHistory", {})
+  const [weeklyHistory] = useSyncedUserState("weeklyGoalHistory", {})
 
 
 

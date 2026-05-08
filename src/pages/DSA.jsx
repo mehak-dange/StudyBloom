@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import PageLayout from "../components/PageLayout"
+import { useSyncedUserState } from "../hooks/useSyncedUserState"
 
 
 
@@ -111,29 +112,7 @@ function DSA() {
 
 
 
-  const [topics, setTopics] = useState(
-
-    JSON.parse(
-      localStorage.getItem("dsaTopics")
-    ) || defaultTopics
-
-  )
-
-
-
-
-
-  useEffect(() => {
-
-    localStorage.setItem(
-
-      "dsaTopics",
-
-      JSON.stringify(topics)
-
-    )
-
-  }, [topics])
+  const [topics, setTopics] = useSyncedUserState("dsaTopics", defaultTopics)
 
 
 

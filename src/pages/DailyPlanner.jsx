@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 
 import PageLayout from "../components/PageLayout"
+import { useSyncedUserState } from "../hooks/useSyncedUserState"
 
 
 
@@ -49,50 +50,22 @@ function DailyPlanner() {
 
 
   const today = new Date().toLocaleDateString()
+  const [plannerDate, setPlannerDate, plannerDateHydrated] = useSyncedUserState("plannerDate", today)
+  const [plannerData, setPlannerData, plannerHydrated] = useSyncedUserState("dailyPlanner", defaultTasks)
+  const [streak, setStreak] = useSyncedUserState("streak", 0)
+  const [lastActiveDate, setLastActiveDate] = useSyncedUserState("lastActiveDate", "")
+  const [, setPlannerProgressHistory] = useSyncedUserState("plannerProgressHistory", {})
 
-
-
-  const savedDate = localStorage.getItem("plannerDate")
-
-
-
-  const [plannerData, setPlannerData] = useState(() => {
-
-    if (savedDate !== today) {
-
-      localStorage.setItem(
-        "plannerDate",
-        today
-      )
-
-      localStorage.setItem(
-        "dailyPlanner",
-        JSON.stringify(defaultTasks)
-      )
-
-      return defaultTasks
+  useEffect(() => {
+    if (plannerDate !== today) {
+      setPlannerDate(today)
+      setPlannerData(defaultTasks)
     }
-
-
-
-    return (
-      JSON.parse(
-        localStorage.getItem("dailyPlanner")
-      ) || defaultTasks
-    )
-
-  })
+  }, [plannerDate, setPlannerDate, setPlannerData, today])
 
 
 
   useEffect(() => {
-
-    localStorage.setItem(
-      "dailyPlanner",
-      JSON.stringify(plannerData)
-    )
-
-
 
     updatePlannerAnalytics()
 
@@ -108,41 +81,15 @@ function DailyPlanner() {
 
     if (completedCount > 0) {
 
-      const lastActiveDate =
-        localStorage.getItem("lastActiveDate")
-
-
-
-      let streak =
-        Number(
-          localStorage.getItem("streak")
-        ) || 0
-
-
-
       if (lastActiveDate !== today) {
-
-        streak += 1
-
-
-
-        localStorage.setItem(
-          "streak",
-          streak
-        )
-
-
-
-        localStorage.setItem(
-          "lastActiveDate",
-          today
-        )
+        setStreak(Number(streak || 0) + 1)
+        setLastActiveDate(today)
 
       }
 
     }
 
-  }, [plannerData])
+  }, [plannerData, lastActiveDate, setLastActiveDate, setStreak, streak, today])
 
 
 
@@ -178,23 +125,10 @@ function DailyPlanner() {
 
 
 
-    const history =
-      JSON.parse(
-        localStorage.getItem(
-          "plannerProgressHistory"
-        )
-      ) || {}
-
-
-
-    history[today] = completedCount
-
-
-
-    localStorage.setItem(
-      "plannerProgressHistory",
-      JSON.stringify(history)
-    )
+    setPlannerProgressHistory((prev) => ({
+      ...prev,
+      [today]: completedCount,
+    }))
 
   }
 
@@ -217,6 +151,16 @@ function DailyPlanner() {
     Math.round(
       (completedTasks / allTasks.length) * 100
     )
+
+  if (!plannerHydrated || !plannerDateHydrated) {
+    return (
+      <PageLayout title="Daily Planner 📅">
+        <div className="bg-white dark:bg-[#352f44] rounded-[40px] p-8 shadow-md border-2 border-[#ffd6de]">
+          <p className="text-xl font-bold opacity-80">Syncing planner...</p>
+        </div>
+      </PageLayout>
+    )
+  }
 
 
 
@@ -385,7 +329,7 @@ function DailyPlanner() {
       <div className="grid md:grid-cols-2 gap-6 mt-10">
 
         <Link
-          to="/planneranalytics"
+          to="/analytics"
           className="bg-[#ff8fab] text-white py-5 rounded-[30px] text-center text-xl font-black shadow-md"
         >
           Open Analytics 📈
@@ -397,11 +341,7 @@ function DailyPlanner() {
 
           onClick={() => {
 
-            localStorage.removeItem(
-              "dailyPlanner"
-            )
-
-            window.location.reload()
+            setPlannerData(defaultTasks)
 
           }}
 

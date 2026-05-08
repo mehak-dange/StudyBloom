@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import PageLayout from "../components/PageLayout"
+import { useSyncedUserState } from "../hooks/useSyncedUserState"
 
 
 
@@ -192,31 +193,7 @@ function Aptitude() {
 
 
 
-  const [topics, setTopics] = useState(
-
-    JSON.parse(
-      localStorage.getItem(
-        "aptitudeTopics"
-      )
-    ) || defaultTopics
-
-  )
-
-
-
-
-
-  useEffect(() => {
-
-    localStorage.setItem(
-
-      "aptitudeTopics",
-
-      JSON.stringify(topics)
-
-    )
-
-  }, [topics])
+  const [topics, setTopics] = useSyncedUserState("aptitudeTopics", defaultTopics)
 
 
 

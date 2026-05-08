@@ -1,16 +1,11 @@
 import { useState } from "react"
 
 import PageLayout from "../components/PageLayout"
+import { useSyncedUserState } from "../hooks/useSyncedUserState"
 
 function Projects() {
 
-  const [projects, setProjects] = useState(
-
-    JSON.parse(
-      localStorage.getItem("projects")
-    ) || []
-
-  )
+  const [projects, setProjects] = useSyncedUserState("projects", [])
 
 
 
@@ -77,19 +72,6 @@ function Projects() {
 
 
     setProjects(updatedProjects)
-
-
-
-    localStorage.setItem(
-
-      "projects",
-
-      JSON.stringify(updatedProjects)
-
-    )
-
-
-
     setTitle("")
     setGithub("")
     setTech("")

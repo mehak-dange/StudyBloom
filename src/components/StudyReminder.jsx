@@ -1,8 +1,10 @@
 import { useEffect } from "react"
+import { useSyncedUserState } from "../hooks/useSyncedUserState"
 
 
 
 function StudyReminder() {
+  const [streak] = useSyncedUserState("streak", 0)
 
   useEffect(() => {
 
@@ -21,14 +23,6 @@ function StudyReminder() {
     /* REMINDER LOOP */
 
     const interval = setInterval(() => {
-
-      const streak =
-
-        Number(
-          localStorage.getItem("streak")
-        ) || 0
-
-
 
       if (
         Notification.permission === "granted"
@@ -65,7 +59,7 @@ function StudyReminder() {
     return () =>
       clearInterval(interval)
 
-  }, [])
+  }, [streak])
 
 
 
