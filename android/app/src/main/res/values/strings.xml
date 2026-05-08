@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">studybloom</string>
+    <string name="title_activity_main">studybloom</string>
+    <string name="package_name">com.studybloom.app</string>
+    <string name="custom_url_scheme">com.studybloom.app</string>
+</resources>
